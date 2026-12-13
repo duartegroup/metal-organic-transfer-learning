@@ -1,20 +1,21 @@
 # Transfer learning for predicting protein binding affinities of metal-organic inhibitors
 
-This repository contains the full code for the paper *(citation coming soon)*. It provides a framework for predicting protein–metal-organic inhibitor activity using transfer learning, comparing supervised learning (SL) baselines against transfer learning (TL) approaches across multiple molecular descriptor types, protein embeddings, and domain adaptation strategies.
+This repository contains the full code for the paper *(citation coming soon)*. Trained model weights and the datasets are archived on Zenodo at [doi:10.5281/zenodo.25162484](https://doi.org/10.5281/zenodo.25162484). It provides a framework for predicting protein–metal-organic inhibitor activity using transfer learning, comparing supervised learning (SL) baselines against transfer learning (TL) approaches across multiple molecular descriptor types, protein embeddings, and domain adaptation strategies.
 
 ---
 
 ## Table of Contents
 
 1. [Environment Setup](#environment-setup)
-2. [Reproducing Paper Figures](#reproducing-paper-figures)
-3. [Full Pipeline (for continuing the work)](#full-pipeline)
+2. [Trained Model Weights](#trained-model-weights)
+3. [Reproducing Paper Figures](#reproducing-paper-figures)
+4. [Full Pipeline (for continuing the work)](#full-pipeline)
    - [Data Preparation](#data-preparation)
    - [Data Analysis & Splitting](#data-analysis--splitting)
    - [Running Experiments](#running-experiments)
    - [Statistical Analysis](#statistical-analysis)
    - [Latent Space Analysis](#latent-space-analysis)
-4. [Directory Structure](#directory-structure)
+5. [Directory Structure](#directory-structure)
 
 ---
 
@@ -26,6 +27,44 @@ conda activate metal-transfer-learning
 ```
 
 > **Note:** A GPU is only required if you need to recompute molecular descriptors (MACE, SOAP, ACSF) or protein embeddings (ESM-C). All analysis and plotting scripts run on CPU.
+
+---
+
+## Trained Model Weights
+
+Weights for the two neural training strategies reported in Table 1 — the three-stage
+transfer-learning strategy (S4C) and the neural network baseline trained from scratch (S1)
+— are archived on Zenodo at
+[doi:10.5281/zenodo.25162484](https://doi.org/10.5281/zenodo.25162484), together with the
+HDF5 datasets the models are trained on and a snapshot of this repository at tag
+[`v1.0`](https://github.com/duartegroup/metal-organic-transfer-learning/releases/tag/v1.0).
+They are not in this repository because they come to about 1 GB.
+
+Each arm covers both endpoints, three activity thresholds, three random seeds and five
+cross-validation folds — 90 files per arm.
+
+```bash
+curl -L -O "https://zenodo.org/records/25162484/files/weights-S4C.tar.gz?download=1"
+tar xzf weights-S4C.tar.gz
+```
+
+A file is a plain `torch.save` of a dictionary, readable without importing this project:
+
+```python
+import torch
+d = torch.load("weights/S4C/pKi/threshold_6/seed_42/fold_1.pt",
+               map_location="cpu", weights_only=False)
+d["meta"]        # arm, endpoint, threshold, seed, fold, epoch, provenance
+d["state_dict"]  # the parameters
+```
+
+`CONFIGURATIONS.csv` in the record gives the configuration each set of weights corresponds
+to, `MANIFEST.csv` lists every file with its provenance, and `SHA256SUMS` covers the whole
+record. Optimizer states have been removed: they are two thirds of a training checkpoint
+and are not needed to use or evaluate a model.
+
+The conventional machine-learning baselines and the graph neural network control are
+retrained from this repository rather than deposited as fitted models.
 
 ---
 
