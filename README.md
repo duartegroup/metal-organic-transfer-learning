@@ -161,9 +161,8 @@ Use this section if you need to re-run experiments or continue development. The 
 
 ### Data Preparation
 
-The HDF5 datasets are on Zenodo, not in this repository — `data/hf5_dataset/` holds the
-scripts that build them. Download them from
-[doi:10.5281/zenodo.25162483](https://doi.org/10.5281/zenodo.25162483):
+The HDF5 datasets are on Zenodo — `data/hf5_dataset/` holds the scripts that build them.
+Download them from [doi:10.5281/zenodo.25162483](https://doi.org/10.5281/zenodo.25162483):
 
 | file | size | contents |
 |---|---|---|
@@ -180,20 +179,19 @@ adaptation, and are only needed if you run those stages.
 curl -L -O "https://zenodo.org/records/25182098/files/caged_pk_dataset.h5?download=1"
 ```
 
-Put them where the loader looks. The organic files must be renamed — the deposited copies
-carry `.slim`, which `load_data.py` does not look for:
+The metal-organic files go in `data/hf5_dataset/caged/`, the organic ones in
+`data/hf5_dataset/organic/`:
 
 ```bash
-mv caged_pic50_dataset.h5        data/hf5_dataset/caged/
-mv caged_pk_dataset.h5           data/hf5_dataset/caged/
-mv organic_pic50_dataset.slim.h5 data/hf5_dataset/organic/organic_pic50_dataset.h5
-mv organic_pk_dataset.slim.h5    data/hf5_dataset/organic/organic_pk_dataset.h5
+mv caged_*.h5   data/hf5_dataset/caged/
+mv organic_*.h5 data/hf5_dataset/organic/
 ```
 
 The deposited organic files are reduced in one respect: the per-residue
 `protein_embeddings` are truncated to their first two rows. The pipeline represents a
 protein by its CLS token, which is the first row, so nothing the models read is lost;
-every other dataset in them is bit-identical to the originals.
+every other dataset in them is bit-identical to the originals. The loader accepts the
+deposited `.slim.h5` name as well as the plain one, so no renaming is needed.
 
 To rebuild from raw data (requires GPU for MACE/ESM-C):
 
