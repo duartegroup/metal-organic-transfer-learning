@@ -161,7 +161,37 @@ Use this section if you need to re-run experiments or continue development. The 
 
 ### Data Preparation
 
-Pre-built HDF5 datasets are already at `data/hf5_dataset/`. Download links: *(coming soon)*
+The HDF5 datasets are on Zenodo — `data/hf5_dataset/` holds the scripts that build them.
+Download them from [doi:10.5281/zenodo.25162483](https://doi.org/10.5281/zenodo.25162483):
+
+| file | size | contents |
+|---|---|---|
+| `caged_pic50_dataset.h5` | 1.1 GB | metal-organic compounds, pIC50 |
+| `caged_pk_dataset.h5` | 1.3 GB | metal-organic compounds, pKi |
+| `organic_pic50_dataset.slim.h5` | 17 GB | organic source domain, pIC50 |
+| `organic_pk_dataset.slim.h5` | 25 GB | organic source domain, pKi |
+
+The two `caged_*` files are what the fine-tuning and evaluation read; the two
+`organic_*.slim` files are the source domain for self-supervised pre-training and domain
+adaptation, and are only needed if you run those stages.
+
+```bash
+curl -L -O "https://zenodo.org/records/25182098/files/caged_pk_dataset.h5?download=1"
+```
+
+The metal-organic files go in `data/hf5_dataset/caged/`, the organic ones in
+`data/hf5_dataset/organic/`:
+
+```bash
+mv caged_*.h5   data/hf5_dataset/caged/
+mv organic_*.h5 data/hf5_dataset/organic/
+```
+
+The deposited organic files are reduced in one respect: the per-residue
+`protein_embeddings` are truncated to their first two rows. The pipeline represents a
+protein by its CLS token, which is the first row, so nothing the models read is lost;
+every other dataset in them is bit-identical to the originals. The loader accepts the
+deposited `.slim.h5` name as well as the plain one, so no renaming is needed.
 
 To rebuild from raw data (requires GPU for MACE/ESM-C):
 

@@ -131,19 +131,27 @@ def load_data_hdf5(
     current_file_dir = Path(__file__).resolve().parent
     # Navigate to the project root and then to the data directory
     data_dir = current_file_dir.parent.parent.parent / "data"
-    if dataset_name == "organic":
-        h5_path = (
-            Path(f"{data_dir}/hf5_dataset/organic")
-            / f"{dataset_name}_{target_type}_dataset.h5"
+    if dataset_name not in ("organic", "caged"):
+        raise ValueError(
+            f"unknown dataset_name {dataset_name!r}; expected 'organic' or 'caged'"
         )
-    elif dataset_name == "caged":
-        h5_dir = Path(
-            f"{data_dir}/hf5_dataset/caged"
-        )
-        h5_path = h5_dir / f"{dataset_name}_{target_type}_dataset.h5"
 
-    if not h5_path.exists():
-        raise FileNotFoundError(f"HDF5 dataset not found: {h5_path}")
+    h5_dir = Path(f"{data_dir}/hf5_dataset/{dataset_name}")
+    stem = f"{dataset_name}_{target_type}_dataset"
+
+    # The organic datasets are deposited on Zenodo as <stem>.slim.h5: their per-residue
+    # protein embeddings are truncated to the first two rows, and the pipeline reads only
+    # the CLS token in row 0, so the slim file trains identically. Accept either name so a
+    # file downloaded from the record works where it lands.
+    candidates = [h5_dir / f"{stem}.h5", h5_dir / f"{stem}.slim.h5"]
+    h5_path = next((c for c in candidates if c.exists()), None)
+
+    if h5_path is None:
+        raise FileNotFoundError(
+            "HDF5 dataset not found. Looked for "
+            + " and ".join(str(c) for c in candidates)
+            + ". The datasets are on Zenodo, doi:10.5281/zenodo.25162483."
+        )
 
     logger.info(f"Loading data for {dataset_name} {target_type} from {h5_path}")
 
