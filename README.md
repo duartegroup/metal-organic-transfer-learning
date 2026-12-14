@@ -1,6 +1,6 @@
 # Transfer learning for predicting protein binding affinities of metal-organic inhibitors
 
-This repository contains the full code for the paper *(citation coming soon)*. Trained model weights and the datasets are archived on Zenodo at [doi:10.5281/zenodo.25162484](https://doi.org/10.5281/zenodo.25162484). It provides a framework for predicting protein–metal-organic inhibitor activity using transfer learning, comparing supervised learning (SL) baselines against transfer learning (TL) approaches across multiple molecular descriptor types, protein embeddings, and domain adaptation strategies.
+This repository contains the full code for the paper *(citation coming soon)*. Trained model weights and the datasets are archived on Zenodo at [doi:10.5281/zenodo.25162483](https://doi.org/10.5281/zenodo.25162483). It provides a framework for predicting protein–metal-organic inhibitor activity using transfer learning, comparing supervised learning (SL) baselines against transfer learning (TL) approaches across multiple molecular descriptor types, protein embeddings, and domain adaptation strategies.
 
 ---
 
@@ -35,8 +35,9 @@ conda activate metal-transfer-learning
 Weights for the two neural training strategies reported in Table 1 — the three-stage
 transfer-learning strategy (S4C) and the neural network baseline trained from scratch (S1)
 — are archived on Zenodo at
-[doi:10.5281/zenodo.25162484](https://doi.org/10.5281/zenodo.25162484), together with the
-HDF5 datasets the models are trained on and a snapshot of this repository at tag
+[doi:10.5281/zenodo.25162483](https://doi.org/10.5281/zenodo.25162483), together with the HDF5 datasets the models
+are trained on — both the metal-organic sets and the organic source domain used for
+self-supervised pre-training — and a snapshot of this repository at tag
 [`v1.0`](https://github.com/duartegroup/metal-organic-transfer-learning/releases/tag/v1.0).
 They are not in this repository because they come to about 1 GB.
 
@@ -44,7 +45,7 @@ Each arm covers both endpoints, three activity thresholds, three random seeds an
 cross-validation folds — 90 files per arm.
 
 ```bash
-curl -L -O "https://zenodo.org/records/25162484/files/weights-S4C.tar.gz?download=1"
+curl -L -O "https://zenodo.org/records/25182098/files/weights-S4C.tar.gz?download=1"
 tar xzf weights-S4C.tar.gz
 ```
 
@@ -60,7 +61,8 @@ d["state_dict"]  # the parameters
 
 `CONFIGURATIONS.csv` in the record gives the configuration each set of weights corresponds
 to, `MANIFEST.csv` lists every file with its provenance, and `SHA256SUMS` covers the whole
-record. Optimizer states have been removed: they are two thirds of a training checkpoint
+record. The DOI above is the concept DOI and always resolves to the newest version; the
+download URL names a specific one (25182098, v2). Optimizer states have been removed: they are two thirds of a training checkpoint
 and are not needed to use or evaluate a model.
 
 The conventional machine-learning baselines and the graph neural network control are
