@@ -38,7 +38,7 @@ transfer-learning strategy (S4C) and the neural network baseline trained from sc
 [doi:10.5281/zenodo.25162483](https://doi.org/10.5281/zenodo.25162483), together with the HDF5 datasets the models
 are trained on — both the metal-organic sets and the organic source domain used for
 self-supervised pre-training — and a snapshot of this repository at tag
-[`v1.0`](https://github.com/duartegroup/metal-organic-transfer-learning/releases/tag/v1.0).
+[`v1.1`](https://github.com/duartegroup/metal-organic-transfer-learning/releases/tag/v1.1).
 They are not in this repository because they come to about 1 GB.
 
 Each arm covers both endpoints, three activity thresholds, three random seeds and five
