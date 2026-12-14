@@ -45,7 +45,9 @@ def parse_args() -> argparse.Namespace:
         "--affinity_type",
         type=str,
         default="pic50",
-        choices=["pic50", "pk", "pk+pic50"],
+        # load_data_hdf5 tests for exactly "pic50+pk"; the reversed spelling fell
+        # through to a filename that does not exist.
+        choices=["pic50", "pk", "pic50+pk"],
     )
     # === MODEL PARAMS ===#
     parser.add_argument(

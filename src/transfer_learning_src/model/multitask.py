@@ -1327,7 +1327,13 @@ class MultiTaskPocket(pl.LightningModule):
             )
 
             # Reset metrics
+            # precision, recall and auprc are updated in validation_step but were
+            # absent here, so they accumulated across every epoch of the run. They
+            # are not logged, so no reported number moved -- but auprc is a
+            # list-backed metric that retains every prediction, so the run's memory
+            # grew with each epoch.
             for metric in [self.accuracy, self.f1, self.auroc, self.mcc,
+                           self.precision, self.recall, self.auprc,
                            self.accuracy_from_probs, self.f1_from_probs,
                            self.mcc_from_probs]:
                 metric.reset()
@@ -1682,8 +1688,6 @@ class CCSAFinetune(pl.LightningModule):
         """
         # Validation on target only (standard classification metrics)
         logits = self.base_model.forward(batch)
-        if isinstance(logits, tuple):
-            logits = logits  # if base.forward was altered; but ours returns logits
         affinity = batch[-1]
         labels = (affinity > self.threshold).float()
 

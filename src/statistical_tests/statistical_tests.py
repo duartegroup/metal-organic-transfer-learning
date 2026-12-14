@@ -160,8 +160,21 @@ def perform_pairwise_wilcoxon(
             )
             raw_pvals.append(p_val)
         except Exception as e:
+            # Keep results_tmp and raw_pvals in lockstep. Appending only to
+            # raw_pvals shifted multipletests' output by one from here on, so
+            # every later comparison was handed another comparison's corrected
+            # p-value, silently and without warning unless verbose was set.
             if verbose:
                 printer.warning(f"Wilcoxon test failed for {col1} vs {col2}: {e}")
+            results_tmp.append(
+                {
+                    "key": f"{col1}_vs_{col2}",
+                    "stat": float("nan"),
+                    "p_val": 1.0,
+                    "col1": col1,
+                    "col2": col2,
+                }
+            )
             raw_pvals.append(1.0)
 
     if not raw_pvals:

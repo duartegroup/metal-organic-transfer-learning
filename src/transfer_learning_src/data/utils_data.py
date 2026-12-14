@@ -418,7 +418,11 @@ def prepare_datasets(
     tgt_train : dict[str, dict] or None
         Target training data dictionary.
     tgt_val : dict[str, dict] or None
-        Target validation data dictionary.
+        Target validation data dictionary, held out of training for model
+        selection.
+    tgt_test : dict[str, dict] or None
+        Target test data dictionary -- the held-out fold, for the final reported
+        evaluation only.
     modality : str
         Modality string indicating which features to use.
     scaling_method : str or None, optional
@@ -438,7 +442,8 @@ def prepare_datasets(
     -------
     tuple[tuple[Dataset or None, ...], dict[str, Any]]
         A tuple containing:
-        - datasets: (src_train_ds, src_val_ds, tgt_train_ds, tgt_val_ds)
+        - datasets: (src_train_ds, src_val_ds, tgt_train_ds, tgt_val_ds,
+          tgt_test_ds)
         - scaling_stats_return: Dictionary with scaling statistics and metadata
 
     Raises
