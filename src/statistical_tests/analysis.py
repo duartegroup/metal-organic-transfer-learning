@@ -13,7 +13,6 @@ from reporting import Reporter
 from plot import PlotGenerator
 from console import (
     printer,
-    print_phase_banner,
     print_analysis_context,
     print_two_group_result,
     print_multi_group_result,

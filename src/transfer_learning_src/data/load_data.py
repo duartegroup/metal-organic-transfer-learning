@@ -2,8 +2,6 @@ import h5py
 import pandas as pd
 import numpy as np
 from pathlib import Path
-from concurrent.futures import ProcessPoolExecutor
-from functools import partial
 from itertools import repeat
 from multiprocessing import Pool, cpu_count
 import logging
@@ -234,14 +232,6 @@ def process_chunk(
     with h5py.File(h5_path, "r") as h5_file:
         for key in keys_chunk:
             h5_group = h5_file[key]
-
-            # Check what datasets are actually available
-            required_datasets = [
-                f"mol_{inhibitor_type.lower()}_embedding",
-                "protein_embeddings",
-                "pocket_embeddings",
-                "target_value",
-            ]
 
             # 2. Check if the target value is valid.
             try:

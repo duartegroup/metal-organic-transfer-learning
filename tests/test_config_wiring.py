@@ -49,7 +49,7 @@ def loader_module():
 
 def _cli_defaults(loader_module) -> dict:
     parser_args = {}
-    args = loader_module.parse_args.__wrapped__ if hasattr(
+    loader_module.parse_args.__wrapped__ if hasattr(
         loader_module.parse_args, "__wrapped__"
     ) else None
     # parse_args builds and consumes its parser internally, so parse an empty

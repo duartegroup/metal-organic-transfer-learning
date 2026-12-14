@@ -313,8 +313,8 @@ def print_comparison_table(
     ctx_label = context or "threshold analysis"
     lines = "\n".join([
         f"[bold]SL vs TL · {affinity_type.upper()} · {ctx_label}[/bold]",
-        f"  Test     : Wilcoxon signed-rank  (two-sided, paired by fold)",
-        f"  H₀       : No difference between best SL and best TL model",
+        "  Test     : Wilcoxon signed-rank  (two-sided, paired by fold)",
+        "  H₀       : No difference between best SL and best TL model",
         f"  Pairs (n): {n_pairs}",
         f"  SL model : {sl_model}" if sl_model else "",
         f"  TL model : {tl_model}" if tl_model else "",
@@ -392,7 +392,7 @@ def print_champion_showdown(
     context = [
         "[bold]Champion Showdown · Global Cross-Threshold Analysis[/bold]",
         "  Champions selected by lowest average rank across all thresholds.",
-        f"  Test     : Wilcoxon signed-rank  (two-sided, paired by (threshold, fold))",
+        "  Test     : Wilcoxon signed-rank  (two-sided, paired by (threshold, fold))",
         f"  H₀       : No difference between SL and TL champion on {metric}",
         f"  Pairs (n): {len(paired)}",
         f"  SL champion : {sl_champion_id}  (avg rank {sl_avg_rank:.2f})",
@@ -474,9 +474,9 @@ def print_champion_showdown(
             f"│  p = {bl_p_value:.4f}  ({bl_verdict})"
         )
         body += (
-            f"\n\n[dim]p-values above are uncorrected. The Holm-corrected values "
-            f"for the two pre-specified comparisons are reported in the pooled "
-            f"champion summary.[/dim]"
+            "\n\n[dim]p-values above are uncorrected. The Holm-corrected values "
+            "for the two pre-specified comparisons are reported in the pooled "
+            "champion summary.[/dim]"
         )
     body += f"\n\n{verdict}"
     _console.print(
@@ -522,8 +522,6 @@ def print_ranking_table(top_df: pd.DataFrame, label: str) -> None:
 # TEMPORARY — investigative only; remove when done
 def print_per_threshold_scores(top_models: List[str], df_avg: "pd.DataFrame", label: str) -> None:
     """Print per-threshold ranking_metric and within-threshold rank for the top-N models."""
-    import pandas as pd  # already imported at module level, but guard for type checker
-
     thresholds = sorted(df_avg["threshold"].unique())
     subset = df_avg[df_avg["exp_id"].isin(top_models)].copy()
 

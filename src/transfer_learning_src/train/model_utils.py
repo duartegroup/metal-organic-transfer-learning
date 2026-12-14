@@ -254,11 +254,10 @@ class ModelComponentManager:
 
         # Load metadata if available
         metadata_file = load_dir / "component_metadata.json"
-        metadata = {}
         if metadata_file.exists():
             try:
                 with open(metadata_file, "r") as f:
-                    metadata = json.load(f)
+                    json.load(f)  # parsed to validate
                 logger.info(f"Loaded component metadata from {metadata_file}")
             except Exception as e:
                 logger.warning(f"Could not load metadata: {e}")
@@ -462,8 +461,8 @@ class ModelComponentManager:
             try:
                 with open(metadata_file, "r") as f:
                     metadata = json.load(f)
-            except:
-                pass
+            except (OSError, ValueError) as exc:
+                logger.warning(f"Ignoring unreadable metadata {metadata_file}: {exc}")
 
         # Find available component files
         available = {}

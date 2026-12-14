@@ -306,9 +306,6 @@ def plot_pretraining_metric(fold_paths, output_path: str, metric="val/knn_auroc"
         ccsa_run = api.run(ccsa_path)
         ccsa_hist = ccsa_run.history(keys=[metric, "epoch"])
 
-        # Offset encoder epochs
-        last_ccsa_epoch = ccsa_hist["epoch"].max()
-
         # Merge for finding global best
         ccsa_df = ccsa_hist[["epoch", metric]].copy()
         ccsa_df["epoch_plot"] = ccsa_df["epoch"]
@@ -326,7 +323,7 @@ def plot_pretraining_metric(fold_paths, output_path: str, metric="val/knn_auroc"
 
         # Mark transitions & best
         ax.axvline(x=best_epoch, color="green", linestyle="--", alpha=0.8)
-        ax.scatter(best_epoch, best_value, color="green", zorder=5, label=f"Best AUROC")
+        ax.scatter(best_epoch, best_value, color="green", zorder=5, label="Best AUROC")
 
         # Styling
         ax.tick_params(axis='both', which='major', labelsize=label_size)

@@ -1,7 +1,6 @@
 import h5py
-import numpy as np
 from pathlib import Path
-from typing import Union, Dict, Any, Optional, Tuple
+from typing import Union, Dict, Any
 
 
 class CompoundH5Reader:

@@ -250,7 +250,7 @@ def build_params_from_args(args: argparse.Namespace) -> dict:
     elif args.use_pocket:
         args.modality = "pocket"
     else:
-        raise ValueError(f"Invalid modality: all of modalities are set to False")
+        raise ValueError("Invalid modality: all of modalities are set to False")
 
     # Comma-separated on the command line, a list in params -- which is what
     # MultitaskTrainingPipeline.run_types expects.

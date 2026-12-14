@@ -2,10 +2,7 @@
 import os
 import pickle
 import pandas as pd
-import itertools
-from functools import reduce
-from operator import mul
-from typing import List, Dict, Any
+from typing import List
 
 from console import printer
 

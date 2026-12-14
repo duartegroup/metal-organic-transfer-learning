@@ -7,7 +7,6 @@ import numpy as np
 from pathlib import Path
 from typing import Dict, List, Tuple, Optional, Any
 import json
-import pickle
 from ase.io import read, write
 from ase.optimize import BFGS
 try:
@@ -32,10 +31,7 @@ from create_hf5_common import (
     generate_embeddings_esmc,
     create_chain_position_mapping,
     extract_pocket_embeddings,
-    extract_pocket_edges,
-    create_pocket_mask,
     create_mace_calculator,
-    add_mace_embeddings_to_entry,
 )
 
 # Add transfer_learning_src to the path so data can be imported as a package
@@ -45,13 +41,13 @@ sys.path.append(data_path)
 
 from data.load_data import load_data_hdf5
 from data.split_data import split_data_by_group
-from data.utils_data import prepare_datasets, compute_scaling_stats
+from data.utils_data import compute_scaling_stats
 
 # Add the model directory to the path
 model_path = str(Path(__file__).parent.parent / "model")
 sys.path.append(model_path)
 
-from multitask import MultiTaskPocket, CCSAFinetune
+from multitask import MultiTaskPocket
 
 # Configure logging
 logging.basicConfig(
@@ -187,9 +183,6 @@ def build_params(
         "use_pocket": "pocket" in modality,
         "inhibitor_input_dim": features_dim_dict.get(inhibitor_descriptor, 256),
         "biological_input_dim": features_dim_dict.get(biological_descriptor, 1152),
-        "batch_size": batch_size,
-        "n_folds": n_folds,
-        "seed": seed,
         "data_scaler": data_scaler,
         "source_smote": source_smote,
         "target_smote": target_smote,
@@ -748,7 +741,6 @@ def load_target_dataset_and_compute_fold_stats(
     logger.info(f"Loading target dataset '{dataset_name}' for {affinity_type}...")
 
     # Load the target dataset (same as training)
-    data_path = f"./../../../data/hf5_dataset/{dataset_name}/{dataset_name}_{affinity_type}_dataset.h5"
 
     # Load data using the same function as training.
     # The descriptor MUST match the one the models were trained with: these
@@ -1182,7 +1174,6 @@ def main(args: argparse.Namespace) -> None:
     target_smote = args.target_smote
     model_path = args.model_path
     phases = args.phases.split(",") if args.phases else None
-    threshold = args.threshold
 
     if args.separate_domains:
         separate_domains = True

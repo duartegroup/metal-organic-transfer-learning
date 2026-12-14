@@ -4,7 +4,7 @@ import logging
 import argparse
 import json
 from pathlib import Path
-from typing import Dict, List, Tuple, Any, Optional
+from typing import Dict, List, Tuple, Any, Optional, Sequence
 
 import torch
 import numpy as np
@@ -41,7 +41,7 @@ project_root = script_dir.parent.parent.parent
 src_path = project_root / "src" / "transfer_learning_src"
 sys.path.insert(0, str(src_path))
 
-from model.multitask import MultiTaskPocket, CCSAFinetune
+from model.multitask import MultiTaskPocket
 from data.utils_data import get_datasets, create_dataloaders, compute_scaling_stats
 from data.dataset import WrappedDataLoader
 
@@ -60,7 +60,7 @@ def compute_domain_alignment_metrics_pca(
     X_target: np.ndarray,
     y_source: np.ndarray,
     y_target: np.ndarray,
-    metrics: List[str] = ["jsd", "mmd", "coral", "cosine"],
+    metrics: Sequence[str] = ("jsd", "mmd", "coral", "cosine"),
     n_components: int = 50,
     random_state: int = 42,
 ) -> Dict[str, float]:
@@ -77,8 +77,8 @@ def compute_domain_alignment_metrics_pca(
         Source domain labels (N_src,).
     y_target : np.ndarray
         Target domain labels (N_tgt,).
-    metrics : List[str]
-        List of metrics to compute: 'jsd', 'mmd', 'coral', 'cosine'.
+    metrics : Sequence[str]
+        Metrics to compute: 'jsd', 'mmd', 'coral', 'cosine'.
     n_components : int
         Number of PCA components to use.
     random_state : int
@@ -737,7 +737,7 @@ class EmbeddingVisualizer:
         source_smote: bool = False,
         target_smote: bool = False,
         use_simple_structure: bool = False,
-        metrics: List[str] = ["jsd", "mmd", "coral", "cosine"],
+        metrics: Sequence[str] = ("jsd", "mmd", "coral", "cosine"),
         pca_components: int = 50,
         random_state: int = 42,
         recompute_stats: bool = False,

@@ -340,7 +340,7 @@ class ResultsManager:
             csv_path = results_dir / f"{run_id}_summary.csv"
             df.to_csv(csv_path, index=False)
 
-            logger.info(f"Results saved to:")
+            logger.info("Results saved to:")
             logger.info(f"  Raw results: {json_path}")
             logger.info(f"  Summary CSV: {csv_path}")
             logger.info(f"  CSV shape: {df.shape}")

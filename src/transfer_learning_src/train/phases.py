@@ -1,18 +1,12 @@
-import gc
-import json
 import logging
 from contextlib import contextmanager
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-import numpy as np
-import pandas as pd
 import pytorch_lightning as pl
 import torch
 import wandb
 from lightning.pytorch.loggers import WandbLogger
-from prettytable import PrettyTable
 from pytorch_lightning.callbacks import EarlyStopping, LearningRateMonitor
 from pytorch_lightning.utilities.combined_loader import CombinedLoader
 
@@ -430,7 +424,7 @@ class PretrainingPhase(TrainingPhase):
             - Trained model with learned representations
             - Dictionary of training metrics and statistics
         """
-        logger.info(f"Starting pre-training phase on all source dataset")
+        logger.info("Starting pre-training phase on all source dataset")
 
         # Update parameters for pretraining
         temp_params = self.params.copy()
@@ -456,9 +450,9 @@ class PretrainingPhase(TrainingPhase):
             logger.info("Loaded pre-trained weights from previous phase")
 
         # Setup output directory - use the new structure
-        output_dir = self.create_output_dir("0", f"pretrain_src")
-        train_loader = WrappedDataLoader(source_loaders[f"src_train_loader"], "src")
-        val_loader = WrappedDataLoader(source_loaders[f"src_val_loader"], "src")
+        output_dir = self.create_output_dir("0", "pretrain_src")
+        train_loader = WrappedDataLoader(source_loaders["src_train_loader"], "src")
+        val_loader = WrappedDataLoader(source_loaders["src_val_loader"], "src")
 
         # Create callbacks and trainer
         callbacks = self.create_callbacks(
@@ -476,7 +470,7 @@ class PretrainingPhase(TrainingPhase):
             metrics = self._extract_metrics(trainer, val_loader)
 
         # Save model components
-        self.component_manager.save_components(model, output_dir, f"pretrain_src")
+        self.component_manager.save_components(model, output_dir, "pretrain_src")
 
         logger.info(f"Pre-training on source completed. Saved to {output_dir}")
         return model, metrics
@@ -1301,7 +1295,7 @@ class FinetunePhase(TrainingPhase):
         trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
         total_params = sum(p.numel() for p in model.parameters())
         logger.info(
-            f"Frozen encoders and feature extractor. Training only classification head."
+            "Frozen encoders and feature extractor. Training only classification head."
         )
         logger.info(
             f"Trainable parameters: {trainable_params}/{total_params} ({100*trainable_params/total_params:.2f}%)"

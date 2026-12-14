@@ -2,7 +2,6 @@ import os
 import re
 import math
 import pickle
-import torch
 import sys
 import argparse
 from pathlib import Path
@@ -14,7 +13,6 @@ import numpy as np
 import pandas as pd
 from tabulate import tabulate
 
-from sklearn.model_selection import GroupKFold
 from sklearn.metrics import (
     mean_absolute_error,
     mean_squared_error,
@@ -27,8 +25,7 @@ from sklearn.ensemble import RandomForestRegressor, RandomForestClassifier
 from sklearn.linear_model import Ridge, LogisticRegression
 from scipy.stats import pearsonr, spearmanr
 from sklearn.decomposition import PCA
-from sklearn.preprocessing import MinMaxScaler, StandardScaler, FunctionTransformer
-from sklearn.model_selection import GridSearchCV
+from sklearn.preprocessing import MinMaxScaler, StandardScaler
 from imblearn.pipeline import Pipeline as imbpipeline
 from imblearn.over_sampling import SMOTE
 from sklearn.model_selection import RandomizedSearchCV, PredefinedSplit
@@ -36,16 +33,11 @@ from sklearn.metrics import make_scorer
 from sklearn.base import BaseEstimator, TransformerMixin
 
 
-import matplotlib.pyplot as plt
-import matplotlib.patches as mpatches
-from matplotlib import font_manager as fm
-from matplotlib.transforms import ScaledTranslation
 
 # Import transfer learning modules with safe path handling
 try:
     from load_data import load_data_hdf5
     from split_data import split_data_by_group
-    from dataset import BindingAffinitiesDataset
 except ModuleNotFoundError:
     # A fallback path for when the script is run from a different location
     # _root_dir = Path(os.getcwd())
@@ -54,7 +46,6 @@ except ModuleNotFoundError:
         sys.path.append(str(_transfer_learning_src_path))
         from load_data import load_data_hdf5
         from split_data import split_data_by_group
-        from dataset import BindingAffinitiesDataset
     else:
         print("Warning: Could not find the data utility modules.")
 
@@ -76,7 +67,7 @@ logger = logging.getLogger(__name__)
 # ==== MODELS AND PARAMETERS ==== #
 # import all the models
 from sklearn.ensemble import GradientBoostingRegressor, GradientBoostingClassifier
-from sklearn.svm import SVR, SVC
+from sklearn.svm import SVR
 from sklearn.neighbors import KNeighborsRegressor, KNeighborsClassifier
 from sklearn.neural_network import MLPRegressor, MLPClassifier
 from xgboost import XGBRegressor, XGBClassifier

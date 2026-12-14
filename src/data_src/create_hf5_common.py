@@ -1,6 +1,6 @@
 import torch
 from typing import Dict, List, Tuple, Optional, Any
-from esm.sdk.api import ProteinComplex, ESMProtein, LogitsConfig
+from esm.sdk.api import ProteinComplex, LogitsConfig
 import logging
 from Bio.PDB import PDBParser
 import numpy as np
@@ -24,8 +24,6 @@ logger = logging.getLogger(__name__)
 ATOM_TYPES = set(["Se", "I", "P", "Cl", "C", "Ru", "Br", "F", "H", "N", "O", "S"])
 
 from dscribe.descriptors import MBTR, SOAP, ACSF
-from ase.io import read
-from ase.atoms import Atoms
 from scipy.linalg import orth
 
 from Bio.PDB.PDBExceptions import PDBConstructionWarning
@@ -473,7 +471,7 @@ def generate_embeddings_esmc(
         protein_seq_len = len(protein_multi.sequence)
         embedding_seq_len = embeddings.shape[1]
         special_tokens_count = embedding_seq_len - protein_seq_len
-        logger.debug(f"Token structure analysis:")
+        logger.debug("Token structure analysis:")
         logger.debug(f"  - Protein sequence length: {protein_seq_len}")
         logger.debug(f"  - Embedding sequence length: {embedding_seq_len}")
         logger.debug(f"  - Special tokens count: {special_tokens_count}")
@@ -570,9 +568,8 @@ def create_chain_position_mapping(
         protein_complex.metadata.chain_boundaries
     )  # [(0, 251), (252, 503), ...]
 
-    # Get residue indices and chain IDs
+    # Get residue indices
     residue_indices = protein_complex.residue_index
-    chain_ids = protein_complex.chain_id
 
     logger.debug(f"Chain lookup: {chain_lookup}")
     logger.debug(f"Chain boundaries: {chain_boundaries}")
@@ -587,7 +584,6 @@ def create_chain_position_mapping(
 
         # Get residue numbers for this chain
         chain_residue_indices = residue_indices[start_pos : end_pos + 1]
-        chain_chain_ids = chain_ids[start_pos : end_pos + 1]
 
         # Filter out any chain break markers (-1 values)
         valid_positions = chain_residue_indices != -1
