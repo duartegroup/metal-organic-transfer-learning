@@ -50,7 +50,7 @@ class ResultsManager:
         methods = [
             k
             for k, v in all_results.items()
-            if k not in ("pretrain_src")
+            if k not in ("pretrain_src",)
             and isinstance(v, dict)
             and any(isinstance(fold, int) for fold in v.keys())
         ]
@@ -340,7 +340,7 @@ class ResultsManager:
             csv_path = results_dir / f"{run_id}_summary.csv"
             df.to_csv(csv_path, index=False)
 
-            logger.info(f"Results saved to:")
+            logger.info("Results saved to:")
             logger.info(f"  Raw results: {json_path}")
             logger.info(f"  Summary CSV: {csv_path}")
             logger.info(f"  CSV shape: {df.shape}")

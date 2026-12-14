@@ -21,7 +21,7 @@ def split_data_by_group(
     dataset: str,
     affinity_type: str,
     fold: int = 1,
-    n_folds: int = 4,
+    n_folds: int = 5,
 ) -> Tuple[Dict[str, dict], Dict[str, dict]]:
     """
     Split data into train and test sets using pre-computed fold indices from optimization.
@@ -191,7 +191,10 @@ def load_fold_indices(dataset: str, affinity_type: str, n_folds: int) -> Dict[in
     affinity_type : str
         The type of affinity (e.g., 'pic50', 'pk').
     n_folds : int
-        The number of folds (used for file path construction).
+        The number of folds the caller expects. The stored file covers whatever
+        number of folds the spectral clustering produced, and its name does not
+        encode that number, so this is validated against the file's contents
+        rather than used to select it.
 
     Returns
     -------
@@ -213,5 +216,13 @@ def load_fold_indices(dataset: str, affinity_type: str, n_folds: int) -> Dict[in
 
     with open(fold_indices_path, "rb") as f:
         fold_indices = pickle.load(f)
+
+    # The filename carries no fold count, so asking for a different n_folds used
+    # to return these same splits without complaint.
+    if len(fold_indices) != n_folds:
+        raise ValueError(
+            f"{fold_indices_path.name} holds {len(fold_indices)} folds but "
+            f"n_folds={n_folds} was requested"
+        )
 
     return fold_indices

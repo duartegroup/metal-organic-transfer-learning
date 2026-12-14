@@ -239,7 +239,8 @@ class MultitaskTrainingPipeline:
             src_train,
             src_val,
             tgt_train=None,
-            tgt_val=None,  # Only source data
+            tgt_val=None,
+            tgt_test=None,  # Only source data
             modality=modality,
             scaling_method=self.params.get("data_scaler", None),
             scaling_stats=self._global_scaling_stats,
@@ -247,7 +248,7 @@ class MultitaskTrainingPipeline:
             source_smote=False,
             cross_domain_scaling=True,  # does not matter because src is only used in pretrain
         )
-        src_train_dataset, src_val_dataset, _, _ = datasets
+        src_train_dataset, src_val_dataset, _, _, _ = datasets
 
         temp_params.update({"batch_size": self.config.pretrain_batch_size})
 
@@ -307,7 +308,8 @@ class MultitaskTrainingPipeline:
             src_train,
             src_val,
             tgt_train=None,
-            tgt_val=None,  # Only source data
+            tgt_val=None,
+            tgt_test=None,  # Only source data
             modality=modality,
             scaling_method=self.params.get("data_scaler", None),
             scaling_stats=self._global_scaling_stats,
@@ -315,7 +317,7 @@ class MultitaskTrainingPipeline:
             source_smote=self.config.source_smote,
             cross_domain_scaling=self.config.cross_domain_scaling,
         )
-        src_train_dataset, src_val_dataset, _, _ = datasets
+        src_train_dataset, src_val_dataset, _, _, _ = datasets
 
         return src_train_dataset, src_val_dataset
 
@@ -342,7 +344,7 @@ class MultitaskTrainingPipeline:
             performance statistics.
         """
         logger.info("=" * 80)
-        logger.info(f"      MULTITASK TRAINING PIPELINE")
+        logger.info("      MULTITASK TRAINING PIPELINE")
         logger.info("=" * 80)
 
         all_results = {}

@@ -12,11 +12,10 @@ This script processes results from various combinations of:
 
 import os
 import pandas as pd
-import numpy as np
 from pathlib import Path
 import argparse
 import json
-from typing import Dict, List, Tuple, Optional
+from typing import Dict, List, Optional
 import warnings
 import multiprocessing
 from tqdm import tqdm
@@ -598,7 +597,7 @@ def main() -> None:
         json.dump(summary_stats, f, indent=2, default=str)
     print(f"Summary statistics saved to: {summary_file}")
 
-    print(f"\nKey Statistics:")
+    print("\nKey Statistics:")
     print(f"  Total experiments: {summary_stats['total_experiments']}")
     print(f"  Inhibitors: {summary_stats['unique_inhibitors']}")
     print(f"  Transfer learning methods: {len(summary_stats['unique_methods'])}")
@@ -613,7 +612,7 @@ def main() -> None:
     print(f"\nFinding best combinations for {args.metric}...")
     create_comprehensive_comparison_table(df, args.output_dir)
 
-    print(f"\nGenerating LaTeX comparison table...")
+    print("\nGenerating LaTeX comparison table...")
     generate_method_comparison_latex_table(df, args.output_dir, args.metric)
 
     print(f"\nAnalysis complete! Results saved in: {args.output_dir}")

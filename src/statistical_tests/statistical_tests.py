@@ -4,8 +4,6 @@ import pandas as pd
 from scipy.stats import friedmanchisquare, wilcoxon
 from typing import Dict, Any, Tuple, List, Optional
 from statsmodels.stats.multitest import multipletests
-import statsmodels.formula.api as smf
-from statsmodels.stats.multicomp import pairwise_tukeyhsd
 from constants import BASELINE_STRATEGY
 from io_utils import atomic_write
 from console import (
@@ -13,8 +11,7 @@ from console import (
     print_champion_showdown,
     print_ranking_table,
     print_best_per_threshold,
-    print_per_threshold_scores,  # TEMPORARY — investigative only
-    print_per_fold_scores,       # TEMPORARY — investigative only
+    print_per_threshold_scores,
 )
 
 
@@ -163,8 +160,21 @@ def perform_pairwise_wilcoxon(
             )
             raw_pvals.append(p_val)
         except Exception as e:
+            # Keep results_tmp and raw_pvals in lockstep. Appending only to
+            # raw_pvals shifted multipletests' output by one from here on, so
+            # every later comparison was handed another comparison's corrected
+            # p-value, silently and without warning unless verbose was set.
             if verbose:
                 printer.warning(f"Wilcoxon test failed for {col1} vs {col2}: {e}")
+            results_tmp.append(
+                {
+                    "key": f"{col1}_vs_{col2}",
+                    "stat": float("nan"),
+                    "p_val": 1.0,
+                    "col1": col1,
+                    "col2": col2,
+                }
+            )
             raw_pvals.append(1.0)
 
     if not raw_pvals:
@@ -244,7 +254,7 @@ def perform_wilcoxon_test(
         printer.info(
             f"Performing Wilcoxon test on '{metric}' between '{group1_name}' and '{group2_name}'"
         )
-        printer.info(f"   H₀: Median difference between paired values is zero")
+        printer.info("   H₀: Median difference between paired values is zero")
 
     try:
         stat, p_val = wilcoxon(data1, data2)
@@ -798,7 +808,7 @@ class ModelRanker:
                 else:  # Score
                     return f"{float_val:.4f}"
             except ValueError:
-                pass
+                pass  # not numeric: fall through to the text handling
 
         # Clean up text values
         value = value.replace("_", "\\_")  # Escape underscores

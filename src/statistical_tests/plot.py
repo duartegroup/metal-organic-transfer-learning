@@ -7,7 +7,7 @@ import seaborn as sns
 import numpy as np
 
 from matplotlib import font_manager as fm
-from typing import Union, List, Tuple
+from typing import List, Tuple
 from constants import STRATEGY_MAP, MODALITY_MAP, BASELINE_STRATEGY
 from io_utils import atomic_savefig
 
@@ -323,9 +323,9 @@ class PlotGenerator:
                 supervised_modality_map.get(modality, modality),
                 fontsize=self.title_size,
             )
-            ax.set_xlabel(rf"MCC (± $\sigma$)", fontsize=self.axis_label_size)
+            ax.set_xlabel(r"MCC (± $\sigma$)", fontsize=self.axis_label_size)
             if i % n_cols == 0:  # Only label y-axis for leftmost subplots
-                ax.set_ylabel(rf"MCC ($\mu$)", fontsize=self.axis_label_size)
+                ax.set_ylabel(r"MCC ($\mu$)", fontsize=self.axis_label_size)
 
             ax.tick_params(labelsize=self.tick_label_size, width=2, length=6)
             ax.grid(True, linestyle="--", alpha=0.4)
@@ -699,9 +699,9 @@ class PlotGenerator:
             ax.set_title(
                 self.MODALITY_MAP.get(modality, modality), fontsize=self.title_size
             )
-            ax.set_xlabel(rf"MCC (± $\sigma$)", fontsize=self.axis_label_size)
+            ax.set_xlabel(r"MCC (± $\sigma$)", fontsize=self.axis_label_size)
             if i % n_cols == 0:  # Only label y-axis for leftmost subplots
-                ax.set_ylabel(rf"MCC ($\mu$)", fontsize=self.axis_label_size)
+                ax.set_ylabel(r"MCC ($\mu$)", fontsize=self.axis_label_size)
 
             ax.tick_params(labelsize=self.tick_label_size, width=2, length=6)
             ax.grid(True, linestyle="--", alpha=0.4)
@@ -822,7 +822,6 @@ class PlotGenerator:
             Unused — kept for backward-compatibility. All three metrics are
             always plotted.
         """
-        import matplotlib.ticker as mticker
 
         n_panels = sum(1 for a in affinity_types if a in champion_data)
         if n_panels == 0:

@@ -9,14 +9,12 @@ Usage:
     python misclassification_to_latex.py --input_dir /path/to/json/files --output_dir /path/to/output
 """
 
-import os
-import sys
 import logging
 import argparse
 import json
 import re
 from pathlib import Path
-from typing import Dict, List, Tuple, Any
+from typing import Dict, List, Tuple
 
 # Configure logging
 logging.basicConfig(

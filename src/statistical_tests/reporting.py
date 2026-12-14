@@ -1,9 +1,8 @@
 from console import printer
 # reporting.py
 import os
-from typing import Dict, Any, List, Set, Union
+from typing import Dict, Any, List, Set
 import pandas as pd
-import numpy as np
 from max_value_extractor import MaxValueExtractor
 from constants import (
     STRATEGY_MAP,

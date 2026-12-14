@@ -1,13 +1,10 @@
 import logging
-from typing import Dict, List, Optional, Tuple, Union
+from typing import Optional, Tuple, Union
 
 import numpy as np
 import torch
-import torch.nn as nn
-import torch.nn.functional as F
 from sklearn.preprocessing import MinMaxScaler, StandardScaler
 from torch.utils.data import Dataset
-from torch_geometric.data import Data
 
 
 # Configure logging
@@ -256,7 +253,6 @@ class BindingAffinitiesDataset(Dataset):
         ):
             mol_dim = self.mol_vecs.shape[1]
             protein_dim = self.protein_vecs.shape[1]
-            pocket_dim = self.pocket_vecs.shape[1]
 
             self.mol_vecs = X_combined_tensor[:, :mol_dim]
             self.protein_vecs = X_combined_tensor[:, mol_dim : mol_dim + protein_dim]
@@ -279,7 +275,6 @@ class BindingAffinitiesDataset(Dataset):
             and "protein" not in self.modality
         ):
             mol_dim = self.mol_vecs.shape[1]
-            pocket_dim = self.pocket_vecs.shape[1]
 
             self.mol_vecs = X_combined_tensor[:, :mol_dim]
             self.pocket_vecs = X_combined_tensor[:, mol_dim:]

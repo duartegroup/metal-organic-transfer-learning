@@ -13,9 +13,8 @@ from torchmetrics.classification import (
     BinaryMatthewsCorrCoef,
     BinaryConfusionMatrix,
 )
-from torch.optim.lr_scheduler import ReduceLROnPlateau, CyclicLR
-from typing import Optional, Dict, Any, Tuple, List, Union
-from pytorch_optimizer import ADOPT
+from torch.optim.lr_scheduler import ReduceLROnPlateau
+from typing import Optional, Dict, Any, Tuple, List, Sequence
 import os
 from torch.optim.lr_scheduler import SequentialLR, LinearLR, CosineAnnealingLR
 import numpy as np
@@ -640,7 +639,7 @@ class MultiTaskPocket(pl.LightningModule):
         self,
         dataloader: Any,
         probe_type: str = "knn",
-        k_list: List[int] = [5, 10, 20],
+        k_list: Sequence[int] = (5, 10, 20),
         probe_split_ratio: float = 0.8,
     ) -> Dict[str, float]:
         """
@@ -655,7 +654,7 @@ class MultiTaskPocket(pl.LightningModule):
             PyTorch DataLoader containing probe evaluation data.
         probe_type : str, optional
             Type of probe classifier to use ("knn" or "linear"), by default "knn".
-        k_list : List[int], optional
+        k_list : Sequence[int], optional
             List of k values to evaluate for k-NN classifier, by default [5, 10, 20].
         probe_split_ratio : float, optional
             Ratio for train/val split of probe data, by default 0.8.
@@ -775,7 +774,7 @@ class MultiTaskPocket(pl.LightningModule):
             Training labels of shape (n_train,).
         y_val : np.ndarray
             Validation labels of shape (n_val,).
-        k_list : List[int]
+        k_list : Sequence[int]
             List of k values to evaluate for k-NN classifier.
 
         Returns
@@ -815,9 +814,9 @@ class MultiTaskPocket(pl.LightningModule):
                 auprc = average_precision_score(y_val, y_scores)
 
                 auroc_scores.append(auroc)
-                auprc_scores.append(auroc)
+                auprc_scores.append(auprc)
 
-            except Exception as e:
+            except Exception:
                 # Skip this k value if evaluation fails
                 continue
 
@@ -1168,7 +1167,7 @@ class MultiTaskPocket(pl.LightningModule):
         return loss
 
     def get_combination_save_dir(
-        self, base_dir: str, fold: int, mode: str = "supervised"
+        self, base_dir: str, fold: int, mode: str = "ccsa"
     ) -> str:
         """
         Get the save directory path for this model combination.
@@ -1328,7 +1327,13 @@ class MultiTaskPocket(pl.LightningModule):
             )
 
             # Reset metrics
+            # precision, recall and auprc are updated in validation_step but were
+            # absent here, so they accumulated across every epoch of the run. They
+            # are not logged, so no reported number moved -- but auprc is a
+            # list-backed metric that retains every prediction, so the run's memory
+            # grew with each epoch.
             for metric in [self.accuracy, self.f1, self.auroc, self.mcc,
+                           self.precision, self.recall, self.auprc,
                            self.accuracy_from_probs, self.f1_from_probs,
                            self.mcc_from_probs]:
                 metric.reset()
@@ -1438,15 +1443,6 @@ class CCSAFinetune(pl.LightningModule):
         self.auroc = BinaryAUROC()
         self.mcc = BinaryMatthewsCorrCoef()
         self.confmat = BinaryConfusionMatrix()
-
-    def get_combination_save_dir(
-        self, base_dir: str, fold: int, mode: str = "ccsa"
-    ) -> str:
-        """Get save directory path for this combination"""
-        # Always create a new fold-specific path from the base directory
-        return os.path.join(
-            base_dir, f"fold_{fold}", f"{mode}_{self.base_model.combination_name}"
-        )
 
     def pairwise_X(self, X: torch.Tensor, Y: torch.Tensor) -> torch.Tensor:
         """
@@ -1585,7 +1581,7 @@ class CCSAFinetune(pl.LightningModule):
         fold : int
             Cross-validation fold number.
         mode : str, optional
-            Training mode (typically 'ccsa'), by default "supervised".
+            Training mode, by default "ccsa".
 
         Returns
         -------
@@ -1692,8 +1688,6 @@ class CCSAFinetune(pl.LightningModule):
         """
         # Validation on target only (standard classification metrics)
         logits = self.base_model.forward(batch)
-        if isinstance(logits, tuple):
-            logits = logits  # if base.forward was altered; but ours returns logits
         affinity = batch[-1]
         labels = (affinity > self.threshold).float()
 

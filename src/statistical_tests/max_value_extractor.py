@@ -1,7 +1,6 @@
 from console import printer
 # max_value_extractor.py
 import pandas as pd
-import numpy as np
 from pathlib import Path
 from typing import Dict, List, Tuple, Optional
 from constants import FALLBACK_MAX_VALUES

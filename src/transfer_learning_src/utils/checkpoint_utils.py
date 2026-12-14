@@ -5,16 +5,6 @@ import torch
 from pytorch_lightning.callbacks.model_checkpoint import ModelCheckpoint
 import pytorch_lightning as pl
 from typing import List, Optional, Dict, Any
-from torchmetrics.classification import (
-    BinaryAccuracy,
-    BinaryPrecision,
-    BinaryRecall,
-    BinaryF1Score,
-    BinaryAUROC,
-    BinaryAveragePrecision,
-    BinaryMatthewsCorrCoef,
-    BinaryConfusionMatrix,
-)
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +24,7 @@ def build_stats_path(output_dir: str) -> str:
     str
         Full path to the normalization statistics file.
     """
-    return os.path.join(output_dir, f"normalization_stats.pkl")
+    return os.path.join(output_dir, "normalization_stats.pkl")
 
 
 def save_phase_stats(stats: dict, output_dir: str) -> None:
@@ -374,6 +364,10 @@ def train_all_combinations(
         - 'combination_config': The modality configuration used
         - 'save_dir': Directory where the model was saved
     """
+    # Imported here rather than at module scope: this module is imported by the
+    # training entry points, and multitask pulls in the full model stack.
+    from model.multitask import MultiTaskPocket
+
     combinations = get_combination_configs()
     results = {}
 

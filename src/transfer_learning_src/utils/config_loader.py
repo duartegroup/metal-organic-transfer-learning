@@ -45,7 +45,9 @@ def parse_args() -> argparse.Namespace:
         "--affinity_type",
         type=str,
         default="pic50",
-        choices=["pic50", "pk", "pk+pic50"],
+        # load_data_hdf5 tests for exactly "pic50+pk"; the reversed spelling fell
+        # through to a filename that does not exist.
+        choices=["pic50", "pk", "pic50+pk"],
     )
     # === MODEL PARAMS ===#
     parser.add_argument(
@@ -250,7 +252,7 @@ def build_params_from_args(args: argparse.Namespace) -> dict:
     elif args.use_pocket:
         args.modality = "pocket"
     else:
-        raise ValueError(f"Invalid modality: all of modalities are set to False")
+        raise ValueError("Invalid modality: all of modalities are set to False")
 
     # Comma-separated on the command line, a list in params -- which is what
     # MultitaskTrainingPipeline.run_types expects.
